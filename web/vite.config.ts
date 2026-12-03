@@ -98,7 +98,8 @@ export default defineConfig((): UserConfig => {
 			// Must come before Vue()
 			VueRouter({
 				routesFolder: "src/pages",
-				dts: "src/typed-router.d.ts"
+				dts: "src/typed-router.d.ts",
+				caseSensitive: true
 			}),
 
 			// https://devtools.vuejs.org/guide/vite-plugin

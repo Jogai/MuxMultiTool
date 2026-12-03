@@ -11,6 +11,7 @@ import "./core/themes/base.css";
 
 const router = createRouter({
 	history: createWebHistory(),
+	sensitive: true,
 	routes
 });
 
