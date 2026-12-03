@@ -21,7 +21,7 @@ import VueRouter from "vue-router/vite";
 import phosphor from "@iconify-json/ph/icons.json" with { type: "json" };
 
 import pkg from "./package.json" with { type: "json" };
-import { type LockFile, type Manifest, webSbomPackages } from "./src/core/libs/webSbom";
+import { type LockFile, type Manifest, webSbomPackages } from "./src/core/libs/webSbom.ts";
 
 const VUE_FILE_REGEX = /\.vue$/;
 const VUE_QUERY_REGEX = /\.vue\?vue/;
