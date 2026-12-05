@@ -55,7 +55,7 @@
 		"vite-plugin-meta-info": "^0.1.4",
 		"vite-plugin-vue-devtools": "^8.2.1",
 		"vitest": "^5.1.2",
-		"vue-tsc": "^3.3.14"
+		"vue-tsc": "^3.4.0"
 	},
 	"overrides": {
 		"@typescript-eslint/typescript-estree": {
