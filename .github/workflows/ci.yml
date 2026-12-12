@@ -428,7 +428,7 @@ jobs:
           fetch-depth: 0
       - uses: taiki-e/install-action@v2
         with:
-          tool: committed@1.1.11
+          tool: committed@1.1.12
       - name: Check every commit against committed.toml
         env:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
