@@ -204,8 +204,8 @@ jobs:
           cache-to: type=gha,mode=max
 
       # Start the container, wait for its HEALTHCHECK (the health RPC through
-      # the server binary), check the bundled ffmpeg through the capability
-      # RPC, then stop it and expect a clean exit.
+      # the server binary), check the modes of /tmp and /data and the bundled
+      # ffmpeg through the capability RPC, then stop it and expect a clean exit.
       - name: Smoke test
         run: |
           docker run --detach --name smoke --publish 8080:8080 "$IMAGE:smoke"
@@ -217,6 +217,12 @@ jobs:
           docker logs smoke
           [[ "$status" == healthy ]] || { echo "::error::container never became healthy ($status)"; exit 1; }
           docker exec smoke /usr/local/bin/muxmultitool-server health
+          # The server runs as 65532: /tmp must be world-writable, /data its own.
+          docker export smoke | tar -tv --numeric-owner > layout.txt
+          grep -E '^drwxrwxrwt .* tmp/$' layout.txt \
+            || { echo "::error::/tmp is not mode 1777"; exit 1; }
+          grep -E '^drwx.* 65532/65532 .* data/$' layout.txt \
+            || { echo "::error::/data is not owned by 65532"; exit 1; }
           curl --silent --show-error --fail --request POST --header 'content-type: application/json' --data '{}' \
             http://127.0.0.1:8080/rpc/muxmultitool.system.v1.SystemService/GetCapabilities > capabilities.json
           jq --exit-status '.status == "CAPABILITIES_STATUS_AVAILABLE"' capabilities.json

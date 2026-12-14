@@ -39,7 +39,8 @@ FROM ${FFMPEG_IMAGE} AS ffmpeg
 FROM --platform=${BUILDPLATFORM} ${LAYOUT_IMAGE} AS layout
 ARG TARGETARCH
 RUN mkdir -p /rootfs/tmp /rootfs/data /rootfs/media /rootfs/usr/local/bin \
-	&& chmod 1777 /rootfs/tmp
+	&& chmod 1777 /rootfs/tmp \
+	&& chown 65532:65532 /rootfs/data
 COPY --chmod=755 dist/${TARGETARCH}/muxmultitool-server /rootfs/usr/local/bin/muxmultitool-server
 COPY web/dist /rootfs/usr/local/share/muxmultitool/web
 
@@ -65,10 +66,9 @@ COPY --from=ffmpeg /var/cache/fontconfig /var/cache/fontconfig
 # The versions of the libraries linked into ffmpeg, which no scanner can see
 # in a static binary.
 COPY --from=ffmpeg /versions.json /usr/local/share/muxmultitool/ffmpeg-versions.json
-COPY --from=layout /rootfs/usr /usr
-COPY --from=layout /rootfs/tmp /tmp
-COPY --from=layout /rootfs/media /media
-COPY --from=layout --chown=65532:65532 /rootfs/data /data
+# Copied as one tree: COPY takes the contents of a folder, so `/rootfs/tmp /tmp`
+# would create /tmp with the default 0755 and lose the 1777.
+COPY --from=layout /rootfs/ /
 
 # Every setting is an environment variable (see `muxmultitool-server --help`).
 # These are the container defaults; override them in `docker run -e` or compose.
