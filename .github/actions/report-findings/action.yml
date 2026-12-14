@@ -1,5 +1,5 @@
 name: Report findings
-description: Opens an issue for a failed scheduled check, or comments on the one that is still open.
+description: Opens an issue for a failed scheduled check, or comments on the one that is still open. With `resolved` it closes that issue.
 inputs:
   title:
     description: Issue title; an open issue with this exact title is reused.
@@ -8,8 +8,21 @@ inputs:
     description: Label put on the issue (created when missing).
     required: true
   body:
-    description: Text that explains the findings (the run link is added).
-    required: true
+    description: Text that explains the findings (the run link is added). Not used with `resolved`.
+    required: false
+    default: ""
+  body-file:
+    description: Markdown file used instead of `body` when it exists and is not empty (relative to the repository).
+    required: false
+    default: ""
+  only-changes:
+    description: Comment on the open issue only when the text differs from the last report ("true"), not on every run.
+    required: false
+    default: "false"
+  resolved:
+    description: The check passed ("true"); close the open issue, if there is one, instead of reporting.
+    required: false
+    default: "false"
   token:
     description: Token with issues write access.
     required: false
@@ -24,14 +37,37 @@ runs:
         TITLE: ${{ inputs.title }}
         LABEL: ${{ inputs.label }}
         BODY: ${{ inputs.body }}
+        BODY_FILE: ${{ inputs.body-file }}
+        ONLY_CHANGES: ${{ inputs.only-changes }}
+        RESOLVED: ${{ inputs.resolved }}
         RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       run: |
-        gh label create "$LABEL" --repo "$GITHUB_REPOSITORY" --color B60205 \
-          --description "Opened by a scheduled check" 2>/dev/null || true
-        text=$(printf '%s\n\nRun: %s' "$BODY" "$RUN_URL")
         existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --label "$LABEL" --state open \
           --search "\"$TITLE\" in:title" --json number,title \
           --jq "map(select(.title == \"$TITLE\")) | .[0].number // empty")
+        if [[ "$RESOLVED" == true ]]; then
+          if [[ -n "$existing" ]]; then
+            gh issue close "$existing" --repo "$GITHUB_REPOSITORY" --reason completed \
+              --comment "The check passes again. Run: $RUN_URL (commit $GITHUB_SHA)"
+          fi
+          exit 0
+        fi
+        gh label create "$LABEL" --repo "$GITHUB_REPOSITORY" --color B60205 \
+          --description "Opened by a scheduled check" 2>/dev/null || true
+        if [[ -n "$BODY_FILE" && -s "$BODY_FILE" ]]; then
+          BODY=$(<"$BODY_FILE")
+        fi
+        # The hidden hash tells a later run whether the findings changed.
+        hash=$(sha256sum <<< "$BODY" | cut -d ' ' -f 1)
+        text=$(printf '%s\n\nRun: %s (commit %s)\n<!-- findings:%s -->' "$BODY" "$RUN_URL" "$GITHUB_SHA" "$hash")
+        if [[ -n "$existing" && "$ONLY_CHANGES" == true ]]; then
+          last=$(gh issue view "$existing" --repo "$GITHUB_REPOSITORY" --json body,comments \
+            --jq '[.body, .comments[].body] | map(capture("<!-- findings:(?<hash>[0-9a-f]{64}) -->").hash) | last // empty')
+          if [[ "$last" == "$hash" ]]; then
+            echo "::notice::the findings are the same as in the last report in issue #$existing"
+            exit 0
+          fi
+        fi
         if [[ -n "$existing" ]]; then
           gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "$text"
         else
