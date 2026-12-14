@@ -1,6 +1,8 @@
 # Daily advisory check (docs/quality.md, "Rebuilds triggered without a code
-# change"). A finding opens an issue (or comments on the open one) and fails
-# the run; nothing is published or changed.
+# change"). A finding opens an issue and fails the run; nothing is published or
+# changed. The issue lists the advisories, where they come in and how to fix
+# them (.github/scripts/security-report.mjs). While it is open, a later run
+# comments only when the findings changed, and a run that passes closes it.
 name: Security
 
 on:
@@ -30,6 +32,14 @@ jobs:
       - id: check
         run: cargo deny check advisories 2>&1 | tee advisories.txt; exit "${PIPESTATUS[0]}"
         continue-on-error: true
+      # Best effort: without a report the issue falls back to the plain text.
+      - name: Write the report
+        if: steps.check.outcome == 'failure'
+        run: |
+          cargo deny --format json check advisories 2> advisories.json || true
+          node .github/scripts/security-report.mjs cargo-deny advisories.json > report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+        continue-on-error: true
       - name: Open an issue on findings
         if: steps.check.outcome == 'failure'
         uses: ./.github/actions/report-findings
@@ -38,6 +48,16 @@ jobs:
           label: security-advisory
           body: |
             `cargo deny check advisories` reported findings (see the run log for the full report).
+          body-file: report.md
+          only-changes: "true"
+      # Only on master: a manual run on a branch says nothing about master.
+      - name: Close the issue when the check passes
+        if: steps.check.outcome == 'success' && github.ref == 'refs/heads/master'
+        uses: ./.github/actions/report-findings
+        with:
+          title: Security advisories in Rust dependencies
+          label: security-advisory
+          resolved: "true"
       - name: Fail the run
         if: steps.check.outcome == 'failure'
         run: exit 1
@@ -61,6 +81,14 @@ jobs:
       - id: audit
         run: npm audit --audit-level=high 2>&1 | tee audit.txt; exit "${PIPESTATUS[0]}"
         continue-on-error: true
+      # Best effort: without a report the issue falls back to the plain text.
+      - name: Write the report
+        if: steps.audit.outcome == 'failure'
+        run: |
+          npm audit --json > audit.json || true
+          node ../.github/scripts/security-report.mjs npm-audit audit.json package-lock.json > report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+        continue-on-error: true
       - name: Open an issue on findings
         if: steps.audit.outcome == 'failure'
         uses: ./.github/actions/report-findings
@@ -69,6 +97,16 @@ jobs:
           label: security-advisory
           body: |
             `npm audit --audit-level=high` reported findings (see the run log for the full report).
+          body-file: web/report.md
+          only-changes: "true"
+      # Only on master: a manual run on a branch says nothing about master.
+      - name: Close the issue when the check passes
+        if: steps.audit.outcome == 'success' && github.ref == 'refs/heads/master'
+        uses: ./.github/actions/report-findings
+        with:
+          title: Security advisories in npm dependencies
+          label: security-advisory
+          resolved: "true"
       - name: Fail the run
         if: steps.audit.outcome == 'failure'
         run: exit 1
