@@ -39,7 +39,7 @@
 		"@types/node": "^26.6.12",
 		"@vitejs/plugin-vue": "^6.1.1",
 		"fontless": "^1.4.1",
-		"lefthook": "^2.3.2",
+		"lefthook": "^2.3.3",
 		"lightningcss": "^1.33.0",
 		"oxfmt": "^0.82.0",
 		"oxlint": "^1.97.0",
