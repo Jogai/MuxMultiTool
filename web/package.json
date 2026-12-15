@@ -51,7 +51,7 @@
 		"unplugin-icons": "^24.0.1",
 		"unplugin-turbo-console": "^3.0.0",
 		"unplugin-vue-components": "^32.1.0",
-		"vite": "^8.4.2",
+		"vite": "^8.4.4",
 		"vite-plugin-meta-info": "^0.1.4",
 		"vite-plugin-vue-devtools": "^8.2.1",
 		"vitest": "^5.1.2",
