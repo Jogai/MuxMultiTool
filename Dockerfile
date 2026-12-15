@@ -25,7 +25,7 @@
 # image, pinned by layer digest in crates/desktop/scripts/fetch-sidecars.sh:
 # move those digests with this tag.
 ARG FFMPEG_IMAGE=docker.io/mwader/static-ffmpeg:9.1@sha256:dd09509d8c2152bfa601c8c20e3dd166bde906d37951b9f7e8bbd922267f5ac9
-ARG LAYOUT_IMAGE=docker.io/library/busybox:1.38.0-musl@sha256:80e38f9a1b39188b8bdb28879178edb322a4402b081a9aedda1924609decd6f6
+ARG LAYOUT_IMAGE=docker.io/library/busybox:1.38.0-musl@sha256:85e6d0ef3fa63059514f71dd0fb0b8f0a99f01a509f25b3bfdfa0bb43a2e97e5
 
 # The tag and digest are in the ARG above, which hadolint does not read (DL3006).
 # hadolint ignore=DL3006
