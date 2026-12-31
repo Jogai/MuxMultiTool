@@ -455,7 +455,7 @@ impl Rational {
 	#[must_use]
 	pub fn as_f64(self) -> Option<f64> {
 		#[expect(clippy::cast_precision_loss, reason = "ffprobe fractions are small")]
-		(self.den != 0).then(|| self.num as f64 / self.den as f64)
+		(self.den != 0).then_some(self.num as f64 / self.den as f64)
 	}
 }
 
