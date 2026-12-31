@@ -127,7 +127,6 @@ skip = [
 	{ crate = "foldhash@0.2", reason = "upstream: tauri (serde_json preserve_order), dom_query" },
 	{ crate = "getrandom@0.3", reason = "upstream: tauri" },
 	{ crate = "miniz_oxide@0.8", reason = "upstream: png" },
-	{ crate = "tower-http@0.6", reason = "upstream: reqwest (tauri)" },
 	{ crate = "windows-sys@0.60", reason = "upstream: rfd (tauri-plugin-dialog)" },
 	# tauri-runtime-cef hashes with sha2 0.10, while wry and tauri-codegen moved
 	# to sha2 0.11 (and the digest 0.11 family).
