@@ -49,7 +49,7 @@ jobs:
           tool: protoc-gen-buffa-packaging@0.9.2
       - uses: taiki-e/cache-cargo-install-action@v3
         with:
-          tool: connectrpc-codegen@0.9.0
+          tool: connectrpc-codegen@0.10.0
       - name: Generate the Rust and TypeScript code
         run: buf generate
         working-directory: crates/proto
