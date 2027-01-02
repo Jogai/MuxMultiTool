@@ -48,7 +48,7 @@ serde_json = "1.0.157"
 
 [dev-dependencies]
 base64 = "0.23.0"
-buffa = "0.9"
+buffa = "0.10"
 connectrpc = { version = "0.10", default-features = false, features = [
 	"client",
 ] }

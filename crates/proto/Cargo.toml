@@ -9,7 +9,7 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
-buffa = { version = "0.9", features = ["json"] }
+buffa = { version = "0.10", features = ["json"] }
 connectrpc = { version = "0.10", default-features = false, features = [
 	"client",
 	"gzip",
