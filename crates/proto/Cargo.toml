@@ -10,7 +10,7 @@ publish.workspace = true
 
 [dependencies]
 buffa = { version = "0.9", features = ["json"] }
-connectrpc = { version = "0.9", default-features = false, features = [
+connectrpc = { version = "0.10", default-features = false, features = [
 	"client",
 	"gzip",
 	"json",
