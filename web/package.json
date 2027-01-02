@@ -26,14 +26,14 @@
 		"@vueuse/core": "^15.1.0",
 		"hls.js": "^1.7.5",
 		"pinia": "^4.1.1",
-		"reka-ui": "^2.13.2",
+		"reka-ui": "^2.13.3",
 		"vue": "^3.5.49",
-		"vue-i18n": "^11.7.3",
+		"vue-i18n": "^11.7.4",
 		"vue-router": "^5.7.7"
 	},
 	"devDependencies": {
 		"@bufbuild/protoc-gen-es": "^2.17.0",
-		"@intlify/unplugin-vue-i18n": "^11.3.0",
+		"@intlify/unplugin-vue-i18n": "^11.3.1",
 		"@tailwindcss/vite": "^4.3.5",
 		"@tauri-apps/cli": "3.0.0-alpha.7",
 		"@types/node": "^26.6.12",
@@ -55,7 +55,7 @@
 		"vite-plugin-meta-info": "^0.1.4",
 		"vite-plugin-vue-devtools": "^8.2.1",
 		"vitest": "^5.1.2",
-		"vue-tsc": "^3.4.5"
+		"vue-tsc": "^3.4.6"
 	},
 	"overrides": {
 		"@typescript-eslint/typescript-estree": {
